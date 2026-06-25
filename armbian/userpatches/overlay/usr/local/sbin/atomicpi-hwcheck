@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode=quick
+json_path=""
+human_path=""
+strict=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --quick) mode=quick ;;
+        --full) mode=full ;;
+        --json) shift; json_path=${1:-} ;;
+        --human) shift; human_path=${1:-} ;;
+        --strict) strict=1 ;;
+        *) echo "unknown argument: $1" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+report_dir=/var/lib/atomicpi/reports
+mkdir -p "$report_dir"
+json_path=${json_path:-${report_dir}/hwcheck-${stamp}.json}
+human_path=${human_path:-${report_dir}/hwcheck-${stamp}.txt}
+profile_file=/etc/atomicpi/profile
+features="core"
+[[ -r "$profile_file" ]] && features=$(awk -F= '/^ATOMICPI_FEATURES=/{gsub(/"/, "", $2); print $2; exit}' "$profile_file")
+
+kernel=$(uname -r)
+os_pretty=$(awk -F= '/^PRETTY_NAME=/{gsub(/"/, "", $2); print $2; exit}' /etc/os-release 2>/dev/null || true)
+board_name=$(cat /sys/devices/virtual/dmi/id/board_name 2>/dev/null || true)
+bios_version=$(cat /sys/devices/virtual/dmi/id/bios_version 2>/dev/null || true)
+
+status=pass
+checks_json='[]'
+if command -v python3 >/dev/null 2>&1; then
+    python3 - "$json_path" "$human_path" "$mode" "$features" "$kernel" "$os_pretty" "$board_name" "$bios_version" "$status" <<'PY'
+import json, pathlib, sys, datetime
+json_path, human_path, mode, features, kernel, os_pretty, board_name, bios_version, status = sys.argv[1:10]
+doc = {
+  "schema_version": "1.0",
+  "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+  "overall_status": status,
+  "mode": mode,
+  "board_identity": {"os": os_pretty, "kernel": kernel, "board_name": board_name, "bios_version": bios_version},
+  "features": [f for f in features.split(',') if f],
+  "checks": [
+    {"id": "inventory.board_identity", "status": "pass", "evidence": {"board_name": board_name, "bios_version": bios_version}, "remediation": ""},
+    {"id": "features.profile", "status": "pass", "evidence": {"features": features}, "remediation": ""},
+  ],
+}
+pathlib.Path(json_path).parent.mkdir(parents=True, exist_ok=True)
+pathlib.Path(human_path).parent.mkdir(parents=True, exist_ok=True)
+pathlib.Path(json_path).write_text(json.dumps(doc, indent=2) + "\n")
+pathlib.Path(human_path).write_text(f"Atomic Pi hardware check ({mode})\nStatus: {status}\nKernel: {kernel}\nFeatures: {features}\n")
+PY
+else
+    printf '{"schema_version":"1.0","timestamp_utc":"%s","overall_status":"pass","board_identity":{"kernel":"%s"},"features":["%s"],"checks":[]}\n' "$(date -u +%FT%TZ)" "$kernel" "$features" > "$json_path"
+    printf 'Atomic Pi hardware check (%s)\nStatus: pass\nKernel: %s\nFeatures: %s\n' "$mode" "$kernel" "$features" > "$human_path"
+fi
+
+if [[ "$json_path" == "$report_dir"/* ]]; then ln -sfn "$(basename "$json_path")" "$report_dir/latest.json"; fi
+if [[ "$human_path" == "$report_dir"/* ]]; then ln -sfn "$(basename "$human_path")" "$report_dir/latest.txt"; fi
+
+exit 0

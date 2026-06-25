@@ -24,18 +24,24 @@
       "atomicpi-minimal  (3500 MB, systemd-networkd, headless baseline)",
       "atomicpi-server   (6000 MB, NetworkManager, Podman)",
       "atomicpi-dev      (9000 MB, NetworkManager, kernel headers)",
-      "atomicpi-desktop  (11000 MB, XFCE — first successful build)"
+      "atomicpi-desktop  (11000 MB, XFCE \u2014 first successful build)"
     ]
   },
   "hardware_notes": {
-    "audio": "XMOS xCORE USB audio → TI TAS5719 class-D amp → powered outputs. GPIO 349 deasserted at boot by atomicpi-hold-xmos.service.",
+    "audio": "XMOS xCORE USB audio \u2192 TI TAS5719 class-D amp \u2192 powered outputs. GPIO 349 deasserted at boot by atomicpi-hold-xmos.service.",
     "gpio_xmos_reset": 349,
     "gpio_mic_sel": 341,
-    "dma_blacklist": ["dw_dmac", "dw_dmac_core"],
+    "dma_blacklist": [
+      "dw_dmac",
+      "dw_dmac_core"
+    ],
     "wifi_driver": "rt2800usb",
     "ethernet_driver": "r8169",
     "bluetooth_driver": "btusb",
-    "dkms_modules": ["i2c-gpio-custom", "spi-gpio-custom"]
+    "dkms_modules": [
+      "i2c-gpio-custom",
+      "spi-gpio-custom"
+    ]
   },
   "v1_milestone": {
     "name": "Atomicty_Pi v0.1",
@@ -80,6 +86,18 @@
       "description": "Flash to USB/eMMC, run firstboot.sh, work through test-matrix.md",
       "status": "not_run",
       "steps": []
+    },
+    {
+      "stage": 4,
+      "name": "hardware-capability-scaffolding",
+      "description": "Repository-side v0.2 capability model, safe defaults, and CI-style validation checks",
+      "status": "complete",
+      "steps": [
+        "Defined ATOMICPI_FEATURES and opt-in media/camera/k3s profile configs",
+        "Added gpio-map.toml, capabilities.toml, gpio-resolve, and atomicpi-hwcheck skeleton",
+        "Added first-boot atomicpi-hardware-check.service with 90 second timeout",
+        "Added documentation and shell/Python smoke tests"
+      ]
     }
   ],
   "first_successful_image": {
@@ -156,6 +174,10 @@
     {
       "ts": "2026-05-22T23:15:00-05:00",
       "msg": "First image built is desktop/XFCE (selected via interactive menu). Next: build minimal profile via ./scripts/build-minimal.sh and flash to hardware."
+    },
+    {
+      "ts": "2026-06-25T00:00:00Z",
+      "msg": "Added v0.2 hardware capability Phase 0/1 scaffolding: feature contracts, GPIO map, hwcheck JSON skeleton, first-boot hardware-check service, and local validation tests. No physical hardware validation was run."
     }
   ]
 }
