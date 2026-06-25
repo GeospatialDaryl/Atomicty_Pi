@@ -148,6 +148,17 @@ asound.conf: pcm.!default → hw:XMOS,0
 ### Stage 3: Flash and test
 *Not yet run.*
 
+### Stage 4: Hardware capability scaffolding
+**Complete (repository validation only).** Added v0.2 capability documentation, feature-profile contracts, GPIO mapping metadata, `gpio-resolve`, `atomicpi-hwcheck --quick` JSON/text report scaffolding, and a bounded first-boot hardware-check service. No physical Atomic Pi hardware validation was run in this stage.
+
+Validation commands run on 2026-06-25:
+1. `bash -n armbian/userpatches/customize-image.sh armbian/userpatches/extensions/atomicpi-profile.sh armbian/userpatches/overlay/usr/local/sbin/atomicpi-hwcheck armbian/userpatches/overlay/usr/local/libexec/atomicpi/gpio-resolve scripts/build-media.sh scripts/build-camera-mdg217.sh scripts/build-k3s-node.sh` ✓
+2. `tests/hardware/test_feature_configs.sh` ✓
+3. `tests/hardware/test_gpio_map.sh` ✓
+4. `tests/smoke/test_image_contents.sh` ✓
+5. `pytest -q` ✓
+
+
 ---
 
 ## Test Results

@@ -1,0 +1,17 @@
+schema_version = "1.0"
+
+[features]
+supported = ["core", "media", "camera-mdg217", "k3s-node", "i2c-gpio-experimental", "spi-gpio-experimental"]
+default = ["core"]
+
+[i2c]
+safe_scan_adapters = []
+candidate_bno055_addresses = ["0x28", "0x29"]
+
+[media]
+validate_ffmpeg = false
+
+[camera_mdg217]
+usb_vid = "29fe"
+usb_pid = "b00c"
+assets_manifest = "/etc/atomicpi/camera-mdg217-assets.toml"

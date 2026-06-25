@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MAP_FILE=${ATOMICPI_GPIO_MAP:-/etc/atomicpi/gpio-map.toml}
+signal=${1:-}
+
+json_escape() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+fail() {
+    local status=${1:-fail} remediation=${2:-"Unable to resolve GPIO mapping"}
+    printf '{"logical_signal":"%s","status":"%s","remediation":"%s"}\n' "$(json_escape "$signal")" "$status" "$(json_escape "$remediation")"
+    exit 3
+}
+
+[[ -n "$signal" ]] || { echo 'usage: gpio-resolve <logical-signal>' >&2; exit 2; }
+[[ -r "$MAP_FILE" ]] || fail fail "GPIO map file is missing: $MAP_FILE"
+
+extract_signal_value() {
+    local key=$1
+    awk -v section="[signals.${signal}]" -v key="$key" '
+        $0 == section { in_section=1; next }
+        /^\[/ && in_section { exit }
+        in_section && $1 == key { gsub(/"/, "", $3); print $3; exit }
+    ' "$MAP_FILE"
+}
+
+mapping_version=$(awk -F'"' '/^mapping_version[[:space:]]*=/{print $2; exit}' "$MAP_FILE")
+chip=$(extract_signal_value chip)
+line=$(extract_signal_value line)
+policy=$(extract_signal_value policy)
+status=$(extract_signal_value status)
+
+[[ -n "$chip" && -n "$line" ]] || fail fail "Unknown logical signal or incomplete mapping"
+
+chip_path="/dev/${chip}"
+chip_label=null
+consumer=null
+confidence="assumption"
+
+if command -v gpioinfo >/dev/null 2>&1; then
+    if ! gpioinfo "$chip" >/tmp/gpio-resolve.$$ 2>/tmp/gpio-resolve.$$.err; then
+        rm -f /tmp/gpio-resolve.$$ /tmp/gpio-resolve.$$.err
+        fail fail "GPIO controller ${chip} is not available; refusing to drive ${signal}"
+    fi
+    chip_label=$(head -n 1 /tmp/gpio-resolve.$$ | sed -n 's/.*\[\([^]]*\)\].*/\1/p')
+    if ! grep -Eq "^[[:space:]]*line[[:space:]]+${line}:" /tmp/gpio-resolve.$$; then
+        rm -f /tmp/gpio-resolve.$$ /tmp/gpio-resolve.$$.err
+        fail fail "GPIO line ${line} is not present on ${chip}; refusing to drive ${signal}"
+    fi
+    consumer=$(awk -v line="$line" '$1 == "line" && $2 == line ":" { if (match($0, /consumer=\"[^\"]+\"/)) print substr($0, RSTART+10, RLENGTH-11); }' /tmp/gpio-resolve.$$ || true)
+    rm -f /tmp/gpio-resolve.$$ /tmp/gpio-resolve.$$.err
+    confidence="runtime-checked"
+fi
+
+[[ -n "$chip_label" ]] || chip_label=null
+[[ -n "$consumer" ]] || consumer=null
+
+printf '{"logical_signal":"%s","status":"pass","chip":"%s","chip_label":"%s","line_offset":%s,"consumer":%s,"mapping_version":"%s","confidence":"%s","policy":"%s","capability_status":"%s"}\n' \
+  "$(json_escape "$signal")" "$(json_escape "$chip_path")" "$(json_escape "$chip_label")" "$line" \
+  "$([[ "$consumer" == null ]] && printf null || printf '"%s"' "$(json_escape "$consumer")")" \
+  "$(json_escape "${mapping_version:-unknown}")" "$(json_escape "$confidence")" "$(json_escape "$policy")" "$(json_escape "$status")"

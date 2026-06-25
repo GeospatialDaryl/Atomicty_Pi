@@ -1,0 +1,73 @@
+mapping_version = "atomicpi-rev1"
+
+[controllers.gpiochip0]
+legacy_chip = "gpiochip0"
+minimum_lines = 67
+
+[controllers.gpiochip1]
+legacy_chip = "gpiochip1"
+minimum_lines = 26
+
+[controllers.gpiochip3]
+legacy_chip = "gpiochip3"
+minimum_lines = 25
+
+[signals.XMOS_RESET]
+chip = "gpiochip1"
+line = 8
+policy = "service-output"
+status = "conditional"
+
+[signals.AU_MIC_SEL]
+chip = "gpiochip1"
+line = 0
+policy = "service-output"
+status = "conditional"
+
+[signals.VOLUME_UP]
+chip = "gpiochip1"
+line = 7
+policy = "read-only"
+status = "discovery-only"
+
+[signals.VOLUME_DOWN]
+chip = "gpiochip1"
+line = 5
+policy = "read-only"
+status = "discovery-only"
+
+[signals.ISH_GPIO_0]
+chip = "gpiochip3"
+line = 21
+policy = "explicit-user-request"
+status = "discovery-only"
+
+[signals.ISH_GPIO_1]
+chip = "gpiochip3"
+line = 18
+policy = "explicit-user-request"
+status = "discovery-only"
+
+[signals.ISH_GPIO_2]
+chip = "gpiochip3"
+line = 24
+policy = "explicit-user-request"
+status = "discovery-only"
+
+[signals.ISH_GPIO_3]
+chip = "gpiochip3"
+line = 15
+policy = "explicit-user-request"
+status = "discovery-only"
+
+[signals.ISH_GPIO_4]
+chip = "gpiochip3"
+line = 22
+policy = "explicit-user-request"
+status = "discovery-only"
+
+[signals.ISH_GPIO_7]
+chip = "gpiochip3"
+line = 16
+policy = "explicit-user-request"
+status = "discovery-only"

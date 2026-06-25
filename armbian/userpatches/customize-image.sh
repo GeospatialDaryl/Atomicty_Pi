@@ -32,12 +32,16 @@ fi
 # ── 2. Set permissions ────────────────────────────────────────────────────────
 chmod 755 /usr/local/sbin/atomicpi-firstboot
 chmod 755 /usr/local/sbin/atomicpi-xmos-reset
+chmod 755 /usr/local/sbin/atomicpi-hwcheck
+chmod 755 /usr/local/libexec/atomicpi/gpio-resolve
+echo "ATOMICPI_FEATURES=\"${ATOMICPI_FEATURES:-core}\"" > /etc/atomicpi/profile
 echo ">>> [2] Permissions set"
 
 # ── 3. Enable systemd services ────────────────────────────────────────────────
 systemctl enable atomicpi-hold-xmos.service
 systemctl enable atomicpi-hold-mic.service
 systemctl enable atomicpi-firstboot.service
+systemctl enable atomicpi-hardware-check.service
 systemctl enable ssh          2>/dev/null || systemctl enable sshd 2>/dev/null || true
 systemctl enable avahi-daemon 2>/dev/null || true
 systemctl enable nftables     2>/dev/null || true
@@ -50,6 +54,12 @@ echo ">>> [3] Systemd services enabled"
 sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
 sed -i 's/^#*PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
 echo ">>> [4] SSH hardened (password auth disabled)"
+
+if [[ ",${ATOMICPI_FEATURES:-core}," != *,i2c-gpio-experimental,* && ",${ATOMICPI_FEATURES:-core}," != *,spi-gpio-experimental,* ]]; then
+    echo ">>> [5] DKMS GPIO modules skipped — experimental bus features not enabled"
+    echo ">>> Atomic Pi customize-image: complete"
+    exit 0
+fi
 
 # ── 5. DKMS: i2c-gpio-custom and spi-gpio-custom ─────────────────────────────
 # Out-of-tree GPIO modules for the Z8350's bitbanged I2C/SPI buses.
