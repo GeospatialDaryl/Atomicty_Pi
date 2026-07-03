@@ -103,11 +103,12 @@ sudo ./scripts/flash-emmc.sh /path/to/image.img
 | `atomicpi-server` | `build-server.sh` | 6 GB | NetworkManager | No | Daily headless use |
 | `atomicpi-dev` | `build-dev.sh` | 9 GB | NetworkManager | Yes | Kernel / DKMS / GPIO dev |
 | `atomicpi-desktop` | *(interactive menu)* | 11 GB | NetworkManager | No | XFCE desktop |
+| `atomicpi-vehicle` | `build-vehicle.sh` | 13 GB | NetworkManager | Yes | XFCE kiosk prototype, IMU, OBD/GNSS/LTE tools |
 
 All profiles share `config-atomicpi-common.conf` (board, release, branch,
 extensions) and diverge only in size, networking stack, and headers.
 
-Build the profiles in order: **minimal → server → dev → desktop**.
+Build the profiles in order: **minimal → server → dev → desktop → vehicle**.
 Confirm hardware boot before building larger profiles.
 
 ### Repeat a build with exact options
@@ -124,6 +125,17 @@ cd ~/src/armbian-build
 
 ---
 
+
+## Vehicle image
+
+`atomicpi-vehicle` extends the XFCE desktop base for kiosk/dashboard prototyping while preserving the overlay-first Armbian approach. It intentionally includes kernel headers for v1 so the Atomic Pi I2C/SPI DKMS modules can be built in-image for BNO055/IMU experiments. For a trusted installed system, pin the kernel and ship rebuilt module packages for that exact kernel instead of relying on DKMS during field upgrades.
+
+Vehicle peripheral aliases are defined in `70-atomicpi-vehicle-serial.rules` as `/dev/obd`, `/dev/gnss`, `/dev/lte`, and `/dev/touchscreen`. Replace the placeholder USB serial/vendor/product/path matches with the deployed adapter identities from `udevadm info`; never depend on `/dev/ttyUSB0` ordering.
+
+`atomicpi-powerd.service` is only an OS-side interface. Ignition state must be supplied by an isolated external input or small microcontroller that writes to `/run/atomicpi-powerd/ignition-state`; do not connect 12 V vehicle wiring directly to Atomic Pi GPIO or serial pins.
+
+A future safe field image should be a no-GUI profile with SSH/VPN plus OBD/GNSS logging only, so field recovery remains possible if the kiosk dashboard breaks.
+
 ## Architecture
 
 ```
@@ -132,7 +144,7 @@ Atomicty_Pi repo
     ├── atomic-pi.conf              ← Board config (symlinked into Armbian clone)
     └── userpatches/                ← USERPATCHES_PATH (symlinked into Armbian clone)
         ├── config-atomicpi-common.conf
-        ├── config-atomicpi-{minimal,server,dev,desktop}.conf
+        ├── config-atomicpi-{minimal,server,dev,desktop,vehicle}.conf
         ├── customize-image.sh      ← Post-build hook (runs in chroot)
         ├── overlay/                ← Files rsynced into image root
         ├── extensions/
@@ -191,11 +203,13 @@ root at build time:
 etc/modprobe.d/blacklist-atomicpi.conf   dw_dmac blacklist (prevents shutdown hang)
 etc/sysctl.d/99-atomicpi.conf            RAM tuning (swappiness, dirty ratios)
 etc/udev/rules.d/99-atomicpi-gpio.rules  GPIO chip ownership (audio group)
+etc/udev/rules.d/70-atomicpi-vehicle-serial.rules  Stable `/dev/obd`, `/dev/gnss`, `/dev/lte`, `/dev/touchscreen` aliases
 etc/asound.conf                          XMOS as ALSA default device
 etc/atomicpi/profile                     Board identity marker
 etc/systemd/system/atomicpi-hold-xmos.service
 etc/systemd/system/atomicpi-hold-mic.service
 etc/systemd/system/atomicpi-firstboot.service
+etc/systemd/system/atomicpi-powerd.service
 usr/local/sbin/atomicpi-firstboot        First-boot validation script
 ```
 

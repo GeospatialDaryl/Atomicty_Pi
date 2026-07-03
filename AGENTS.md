@@ -31,6 +31,7 @@ armbian/userpatches/
   config-atomicpi-server.conf
   config-atomicpi-dev.conf
   config-atomicpi-desktop.conf
+  config-atomicpi-vehicle.conf
   customize-image.sh
   overlay/
   extensions/
@@ -41,15 +42,9 @@ Do not create a new Armbian board file or fork the Armbian build framework. The 
 
 ## Build system
 
-Armbian is cloned separately (default: `~/src/armbian-build`). The connection is via `USERPATCHES_PATH`:
+Armbian is cloned separately (default: `~/src/armbian-build`). Use the wrapper scripts as the supported build interface; they symlink this repository's userpatches into the Armbian checkout before running `compile.sh`. Do not pass `USERPATCHES_PATH=...` directly to Armbian because the build framework overrides it internally.
 
-```bash
-./compile.sh build \
-  USERPATCHES_PATH="$HOME/Claude/Atomic_Pi/armbian/userpatches" \
-  atomicpi-minimal
-```
-
-Wrapper scripts: `scripts/build-minimal.sh`, `scripts/build-server.sh`, `scripts/build-dev.sh`.
+Wrapper scripts: `scripts/build-minimal.sh`, `scripts/build-server.sh`, `scripts/build-dev.sh`, `scripts/build-vehicle.sh`.
 
 ## Key files for AI agents
 

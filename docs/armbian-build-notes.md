@@ -105,3 +105,9 @@ Armbian calls `userpatches/customize-image.sh` inside the image chroot after pac
 - No Armbian fork — the Armbian checkout is a standard upstream clone.
 
 If Atomic Pi-specific behavior is discovered that cannot be handled in userpatches, the path is to propose a board config to Armbian upstream, not to fork.
+
+## Vehicle profile notes
+
+`atomicpi-vehicle` is a prototype vehicle/kiosk profile layered on the desktop profile. It enables kernel headers so `customize-image.sh` can build the Atomic Pi I2C/SPI DKMS modules needed for IMU prototyping, and it adds kiosk, GNSS, LTE, OBD, serial-console, and Python hardware-integration tools through the `ATOMICPI_VEHICLE=yes` package gate.
+
+Use `./scripts/build-vehicle.sh`; do not call Armbian with a direct `USERPATCHES_PATH=...` argument.

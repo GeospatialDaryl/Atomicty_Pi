@@ -1,0 +1,15 @@
+[Unit]
+Description=Atomic Pi vehicle power orchestration interface
+Documentation=file:/etc/atomicpi/vehicle.d/powerd.conf
+After=multi-user.target
+ConditionPathExists=/etc/atomicpi/vehicle.d/powerd.conf
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/atomicpi/vehicle.d/powerd.conf
+ExecStart=/usr/local/sbin/atomicpi-powerd
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

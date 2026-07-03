@@ -18,11 +18,8 @@ Build modern Debian (Trixie) images for the Atomic Pi SBC using Armbian's `uefi-
 # Dev image (kernel headers, DKMS, ~9 GB)
 ./scripts/build-dev.sh
 
-# Or call Armbian directly:
-cd ~/src/armbian-build
-./compile.sh build \
-  USERPATCHES_PATH="$HOME/Claude/Atomic_Pi/armbian/userpatches" \
-  atomicpi-minimal
+# Vehicle/kiosk prototype image (XFCE, headers/DKMS, OBD/GNSS/LTE tools, ~13 GB)
+./scripts/build-vehicle.sh
 ```
 
 Build host: Ubuntu 22.04 or 24.04. `ARMBIAN_BUILD_DIR` defaults to `~/src/armbian-build`.
@@ -36,6 +33,7 @@ armbian/userpatches/
   config-atomicpi-server.conf     Server + Podman, NetworkManager, 6 GB
   config-atomicpi-dev.conf        + kernel headers, INSTALL_HEADERS=yes, 9 GB
   config-atomicpi-desktop.conf    XFCE, build after headless proven, 11 GB
+  config-atomicpi-vehicle.conf    XFCE kiosk base + headers/DKMS + vehicle peripheral tools, 13 GB
   customize-image.sh              Post-build hook: overlay rsync → services → DKMS
   overlay/                        Files rsynced into image root (/tmp/overlay → /)
     etc/modprobe.d/               dw_dmac blacklist
