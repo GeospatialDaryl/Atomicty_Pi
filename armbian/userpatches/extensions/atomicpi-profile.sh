@@ -31,6 +31,21 @@ function post_aggregate_packages__atomicpi_add_packages() {
 
     # Container runtime — Podman preferred (in Debian repos, no external repo needed)
     PACKAGE_LIST_ADDITIONAL+=" podman"
+
+    if [[ "${ATOMICPI_VEHICLE:-no}" == "yes" ]]; then
+        display_alert "Atomic Pi" "Injecting vehicle/kiosk package set" "info"
+
+        # Kiosk/display runtime and touchscreen diagnostics.
+        PACKAGE_LIST_ADDITIONAL+=" \
+            xserver-xorg-input-evdev xinput unclutter \
+            chromium firefox-esr"
+
+        # Vehicle peripherals: OBD serial adapters, GNSS, LTE/modem management,
+        # and I2C/IMU validation tools.
+        PACKAGE_LIST_ADDITIONAL+=" \
+            gpsd gpsd-clients modemmanager ppp picocom minicom \
+            python3-smbus python3-serial python3-venv"
+    fi
 }
 
 function post_build_image__atomicpi_manifest() {

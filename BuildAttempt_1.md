@@ -183,3 +183,13 @@ asound.conf: pcm.!default → hw:XMOS,0
 **Root cause:** `entrypoint.sh:119` does `declare -g -r USERPATCHES_PATH="${SRC}/userpatches"` unconditionally after `apply_cmdline_params_to_env "early"`. The cmdline USERPATCHES_PATH is set and immediately clobbered. Named-argument config lookup (`config-${arg}.conf`) also hardcodes `${SRC}/userpatches`, not the external path.
 
 **Fix:** Build scripts symlink `armbian/userpatches/*` into `~/src/armbian-build/userpatches/` before calling `compile.sh`. Config files, overlay, extensions, and customize-image.sh are all found through the symlinks. `USERPATCHES_PATH=...` removed from all build scripts.
+
+### 2026-07-03: Vehicle profile design update
+
+**Decision update.** Added an `atomicpi-vehicle` profile as the first vehicle/kiosk prototype target. It is based on the XFCE desktop approach but sets `INSTALL_HEADERS=yes` so the I2C/SPI DKMS modules can be built for IMU/BNO055 prototyping. The long-term field target remains pinned kernels plus prebuilt module packages.
+
+**Peripheral/power additions.** Added identity-matched udev alias templates for `/dev/obd`, `/dev/gnss`, `/dev/lte`, and `/dev/touchscreen`. Added `atomicpi-powerd.service` as an OS-side ignition-state interface; it expects an isolated external input or microcontroller to write state and must not be wired directly to vehicle 12 V.
+
+**Validation update.** Extended `docs/test-matrix.md` with vehicle acceptance tests: 20 cold boots, 20 controlled ignition-off shutdowns, XMOS playback after every boot, BNO055 streaming, OBD reconnect, GNSS acquisition, LTE reconnect, touchscreen wake/recovery, and eMMC free-space/write-health thresholds.
+
+**Build/test status.** Documentation/configuration update only; no Armbian image build was run for this entry.

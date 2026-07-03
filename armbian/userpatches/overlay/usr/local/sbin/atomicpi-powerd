@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# atomicpi-powerd — consume an isolated ignition-state interface.
+#
+# This daemon intentionally does not read raw vehicle wiring. A protected
+# external input module or microcontroller should write one word to STATE_FILE:
+#   on   -> vehicle/ignition present
+#   off  -> controlled shutdown requested
+
+set -euo pipefail
+
+STATE_FILE="${STATE_FILE:-/run/atomicpi-powerd/ignition-state}"
+OFF_STATE="${OFF_STATE:-off}"
+SHUTDOWN_DELAY_SECONDS="${SHUTDOWN_DELAY_SECONDS:-30}"
+
+mkdir -p "$(dirname "$STATE_FILE")"
+: > "$STATE_FILE"
+chmod 0660 "$STATE_FILE"
+
+logger -t atomicpi-powerd "watching isolated ignition state file: $STATE_FILE"
+
+last_state=""
+while true; do
+    state="$(tr -d '[:space:]' < "$STATE_FILE" 2>/dev/null || true)"
+    if [[ -n "$state" && "$state" != "$last_state" ]]; then
+        logger -t atomicpi-powerd "ignition state changed: $state"
+        last_state="$state"
+    fi
+
+    if [[ "$state" == "$OFF_STATE" ]]; then
+        logger -t atomicpi-powerd "ignition off; shutting down in ${SHUTDOWN_DELAY_SECONDS}s"
+        sleep "$SHUTDOWN_DELAY_SECONDS"
+        /usr/sbin/shutdown -h now "Atomic Pi ignition-off controlled shutdown"
+        exit 0
+    fi
+
+    sleep 1
+done

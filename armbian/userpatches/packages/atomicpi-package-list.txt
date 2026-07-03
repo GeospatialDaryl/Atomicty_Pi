@@ -41,3 +41,19 @@ unattended-upgrades
 
 # Container runtime
 podman
+
+# Vehicle profile additions (ATOMICPI_VEHICLE=yes)
+xserver-xorg-input-evdev
+xinput
+unclutter
+chromium
+firefox-esr
+gpsd
+gpsd-clients
+modemmanager
+ppp
+picocom
+minicom
+python3-smbus
+python3-serial
+python3-venv

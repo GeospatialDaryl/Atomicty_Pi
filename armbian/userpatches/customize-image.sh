@@ -32,12 +32,14 @@ fi
 # ── 2. Set permissions ────────────────────────────────────────────────────────
 chmod 755 /usr/local/sbin/atomicpi-firstboot
 chmod 755 /usr/local/sbin/atomicpi-xmos-reset
+chmod 755 /usr/local/sbin/atomicpi-powerd 2>/dev/null || true
 echo ">>> [2] Permissions set"
 
 # ── 3. Enable systemd services ────────────────────────────────────────────────
 systemctl enable atomicpi-hold-xmos.service
 systemctl enable atomicpi-hold-mic.service
 systemctl enable atomicpi-firstboot.service
+systemctl enable atomicpi-powerd.service 2>/dev/null || true
 systemctl enable ssh          2>/dev/null || systemctl enable sshd 2>/dev/null || true
 systemctl enable avahi-daemon 2>/dev/null || true
 systemctl enable nftables     2>/dev/null || true

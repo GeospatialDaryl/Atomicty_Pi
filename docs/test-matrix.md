@@ -67,3 +67,20 @@ After flashing and first boot, verify each item. Run `scripts/firstboot.sh` for 
 | Issue | Observed | Root cause | Fix | Build attempt |
 |---|---|---|---|---|
 | | | | | |
+
+## Vehicle acceptance tests
+
+Run this section for `atomicpi-vehicle` images before installing in a vehicle. Record dates, image checksum, peripheral serial numbers, and pass/fail notes in the build log.
+
+| Test | Command / Method | Expected |
+|---|---|---|
+| Cold-boot endurance | Perform 20 complete power-applied cold boots from the intended vehicle power controller | All 20 reach login/kiosk without fsck failures or boot hangs |
+| Controlled ignition-off shutdown | Have the isolated ignition microcontroller write `off` to `/run/atomicpi-powerd/ignition-state` for 20 cycles | `atomicpi-powerd` logs the state change and the board halts cleanly each cycle |
+| XMOS playback after every boot | `aplay -D xmos /usr/share/sounds/alsa/Front_Left.wav` after each cold boot | Audible playback after every boot |
+| BNO055 detected and streaming | `i2cdetect -y <bus>` plus the target IMU reader | Address `0x28`/`0x29` visible and orientation/IMU data updates continuously |
+| OBD reconnect after ignition cycle | `udevadm info --query=property --name=/dev/obd` then reconnect/cycle adapter | `/dev/obd` returns with the same identity-matched adapter; no reliance on `/dev/ttyUSB0` |
+| GNSS acquisition | `gpsmon /dev/gnss` or `cgps` through gpsd | Receiver gets a fix in expected outdoor conditions |
+| LTE reconnect | `mmcli -L` and connection profile reconnect after ignition cycle | Modem is detected and reconnects without manual USB replug |
+| Touchscreen wake/recovery | Suspend display or power-cycle touchscreen controller, then touch/wake | `/dev/touchscreen` remains stable and input events resume |
+| eMMC free-space threshold | `df -h /` | Free space remains above the project threshold for logs/updates |
+| eMMC write-health threshold | `mmc extcsd read /dev/mmcblk0 | grep LIFE` | Life-time estimate remains below replacement threshold |

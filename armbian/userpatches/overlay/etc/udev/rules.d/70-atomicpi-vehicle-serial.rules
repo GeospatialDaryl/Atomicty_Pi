@@ -1,0 +1,26 @@
+# Atomic Pi vehicle peripheral aliases.
+#
+# Match USB adapters by immutable identity only: USB serial number is preferred;
+# vendor/product is acceptable for single-purpose integrated modules. Never match
+# by kernel enumeration order such as ttyUSB0/ttyACM0 because vehicle ignition
+# cycles and hub resets can reorder adapters.
+#
+# Replace the example serial/vendor/product values with the deployed hardware IDs
+# reported by: udevadm info --query=property --name=/dev/ttyUSBX
+
+# OBD-II adapter -> /dev/obd
+SUBSYSTEM=="tty", ENV{ID_SERIAL_SHORT}=="REPLACE_WITH_OBD_SERIAL", SYMLINK+="obd", GROUP="dialout", MODE="0660"
+# Example fallback for a dedicated OBD adapter SKU; keep serial matching above when possible.
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="0403", ENV{ID_MODEL_ID}=="6001", ENV{ID_PATH_TAG}=="REPLACE_WITH_OBD_PORT_TAG", SYMLINK+="obd", GROUP="dialout", MODE="0660"
+
+# GNSS receiver -> /dev/gnss
+SUBSYSTEM=="tty", ENV{ID_SERIAL_SHORT}=="REPLACE_WITH_GNSS_SERIAL", SYMLINK+="gnss", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1546", ENV{ID_MODEL_ID}=="01a7", ENV{ID_PATH_TAG}=="REPLACE_WITH_GNSS_PORT_TAG", SYMLINK+="gnss", GROUP="dialout", MODE="0660"
+
+# LTE modem control/data TTY -> /dev/lte
+SUBSYSTEM=="tty", ENV{ID_SERIAL_SHORT}=="REPLACE_WITH_LTE_SERIAL", SYMLINK+="lte", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="2c7c", ENV{ID_MODEL_ID}=="0125", ENV{ID_PATH_TAG}=="REPLACE_WITH_LTE_PORT_TAG", SYMLINK+="lte", GROUP="dialout", MODE="0660"
+
+# Touchscreen controller -> /dev/touchscreen
+SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{ID_SERIAL_SHORT}=="REPLACE_WITH_TOUCHSCREEN_SERIAL", SYMLINK+="touchscreen", GROUP="input", MODE="0660"
+SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{ID_VENDOR_ID}=="0eef", ENV{ID_MODEL_ID}=="0005", ENV{ID_PATH_TAG}=="REPLACE_WITH_TOUCHSCREEN_PORT_TAG", SYMLINK+="touchscreen", GROUP="input", MODE="0660"
